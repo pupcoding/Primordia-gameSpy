@@ -1,0 +1,36 @@
+name: Build Primordia APK
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Unzip source code
+        run: unzip -o primordia-apk-codigo.zip -d app_src
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Grant execute permission for build script
+        run: chmod +x ./app_src/build.sh
+
+      - name: Run build script
+        run: |
+           # Instala as ferramentas básicas necessárias se faltar
+           sudo apt-get update && sudo apt-get install -y openjdk-17-jdk-headless zipalign
+           # Executa o script de compilação que vem no seu projeto
+           cd app_src
+           bash build.sh
+           
+      - name: Upload APK
+        uses: actions/upload-artifact@v3
+        with:
+          name: PrimordiaSpy.apk
+          path: ~/workspace/your_files/primordia/Primordia.apk
